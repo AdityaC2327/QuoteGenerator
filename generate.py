@@ -1,20 +1,22 @@
-import torch
 from transformers import GPT2LMHeadModel, AutoTokenizer
 
 MODEL_PATH = "gpt2"
 
-# Load model & tokenizer
-model = GPT2LMHeadModel.from_pretrained(MODEL_PATH)
-tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
-# Set pad token to avoid warning
-tokenizer.pad_token = tokenizer.eos_token
+def load_generator(model_path=MODEL_PATH):
+    """Load a model and tokenizer when generation is requested."""
+    model = GPT2LMHeadModel.from_pretrained(model_path)
+    tokenizer = AutoTokenizer.from_pretrained(model_path)
+    tokenizer.pad_token = tokenizer.eos_token
+    return model, tokenizer
 
-def generate_quote(mood):
+def generate_quote(mood, model=None, tokenizer=None):
+    if model is None or tokenizer is None:
+        model, tokenizer = load_generator()
     input_text = f"Generate a {mood} quote: "
     input_ids = tokenizer.encode(input_text, return_tensors="pt")
     
     # Create attention mask
-    attention_mask = torch.ones(input_ids.shape, dtype=torch.long, device=input_ids.device)
+    attention_mask = input_ids.new_ones(input_ids.shape)
     
     output = model.generate(
         input_ids,

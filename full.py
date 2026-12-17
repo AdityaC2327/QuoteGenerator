@@ -5,32 +5,14 @@ from datasets import Dataset, load_from_disk
 from sklearn.model_selection import train_test_split
 from transformers import (GPT2LMHeadModel, AutoTokenizer, Trainer, 
                           TrainingArguments, DataCollatorForLanguageModeling)
+from quote_utils import clean_text, transform_mood
 
 # ========================
 # 1. Data Preprocessing
 # ========================
 
-def clean_text(text):
-    text = text.lower().replace("\n", " ").strip()
-    return text
-
 # Load dataset
 df = pd.read_csv("quotes_by_mood.csv")
-
-def transform_mood(mood):
-    mood_mapping = {
-        "angry": "calm", 
-        "stressed": "motivated", 
-        "sad": "hopeful",
-        "frustrated": "relaxed",
-        "lonely": "loved",
-        "anxious": "peaceful",
-        "happy": "joyful",
-        "bliss": "elevated",
-        "motivated": "unstoppable",
-        "relaxed": "peaceful"
-    }
-    return mood_mapping.get(mood.lower(), mood)  # Transform negative moods
 
 df["Cleaned_Quote"] = df["quote"].apply(clean_text)
 df["Transformed_Mood"] = df["mood"].apply(transform_mood)
